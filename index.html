@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSI Geophysics Study Material - Interactive Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .container {
+            display: flex;
+            min-height: calc(100vh - 100px);
+        }
+
+        .sidebar {
+            width: 300px;
+            background: white;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            overflow-y: auto;
+            position: sticky;
+            top: 0;
+            height: calc(100vh - 100px);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .nav-section {
+            margin-bottom: 20px;
+        }
+
+        .nav-section h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-item {
+            padding: 8px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            margin-bottom: 5px;
+        }
+
+        .nav-item:hover {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .nav-item.active {
+            background: #1976d2;
+            color: white;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .content-section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .content-section h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #e0e0e0;
+        }
+
+        .content-section h3 {
+            color: #2a5298;
+            margin: 20px 0 15px 0;
+        }
+
+        .method-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1976d2;
+        }
+
+        .method-card h4 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #1976d2;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #1e3c72;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .formula {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .quick-link-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .quick-link-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .quick-link-card h4 {
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 6px;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            background: #1976d2;
+            height: 100%;
+            width: 0;
+            transition: width 0.5s;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Geophysics Study Material</h1>
+        <p>38th OCG Training Programme - Geological Survey of India</p>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <input type="text" class="search-box" placeholder="Search topics..." id="searchBox">
+            
+            <div class="nav-section">
+                <h3>Introduction</h3>
+                <div class="nav-item" data-section="overview">Overview & Basics</div>
+                <div class="nav-item" data-section="planning">Planning of Surveys</div>
+            </div>
+
+            <div class="nav-section">
+                <h3>Geophysical Methods</h3>
+                <div class="nav-item" data-section="gravity">Gravity Method</div>
+                <div class="nav-item" data-section="magnetic">Magnetic Method</div>
+                <div class="nav-item" data-section="electrical">Electrical Methods</div>
+                <div class="nav-item" data-section="sp">Self-Potential (SP)</div>
+                <div class="nav-item" data-section="resistivity">Resistivity Method</div>
+                <div class="nav-item" data-section="ip">Induced Polarization</div>
+            </div>
+
+            <div class="nav-section">
+                <h3>Applications</h3>
+                <div class="nav-item" data-section="mineral">Mineral Exploration</div>
+                <div class="nav-item" data-section="groundwater">Groundwater Studies</div>
+                <div class="nav-item" data-section="engineering">Engineering Projects</div>
+            </div>
+
+            <div class="nav-section">
+                <h3>Data & Analysis</h3>
+                <div class="nav-item" data-section="processing">Data Processing</div>
+                <div class="nav-item" data-section="interpretation">Interpretation</div>
+                <div class="nav-item" data-section="case-studies">Case Studies</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Overview Section -->
+            <div class="content-section active" id="overview">
+                <h2>Introduction to Geophysics</h2>
+                
+                <div class="info-box">
+                    <h4>What is Geophysics?</h4>
+                    <p>Geophysics relates to the Physics of the Earth - the study of physical properties of the earth. Applied geophysics interprets observations made at the surface in terms of physical properties within the earth.</p>
+                </div>
+
+                <div class="quick-links">
+                    <div class="quick-link-card" onclick="navigateTo('gravity')">
+                        <h4>Gravity Method</h4>
+                        <p>Density variations</p>
+                    </div>
+                    <div class="quick-link-card" onclick="navigateTo('magnetic')">
+                        <h4>Magnetic Method</h4>
+                        <p>Magnetic properties</p>
+                    </div>
+                    <div class="quick-link-card" onclick="navigateTo('electrical')">
+                        <h4>Electrical Methods</h4>
+                        <p>Conductivity differences</p>
+                    </div>
+                    <div class="quick-link-card" onclick="navigateTo('resistivity')">
+                        <h4>Resistivity</h4>
+                        <p>Resistance variations</p>
+                    </div>
+                </div>
+
+                <h3>Key Geophysical Principles</h3>
+                <ul>
+                    <li><strong>Density variations</strong> affect gravitational field</li>
+                    <li><strong>Magnetic susceptibility</strong> changes Earth's magnetic field</li>
+                    <li><strong>Electrical conductivity</strong> alters current distribution</li>
+                    <li><strong>Elastic properties</strong> regulate seismic wave transmission</li>
+                </ul>
+            </div>
+
+            <!-- Planning Section -->
+            <div class="content-section" id="planning">
+                <h2>Planning of Geophysical Surveys</h2>
+                
+                <div class="warning-box">
+                    <h4>Pre-field Preparation Checklist</h4>
+                    <ul>
+                        <li>Review all available geological information</li>
+                        <li>Study relevant literature and maps</li>
+                        <li>Collect data from other organizations</li>
+                        <li>Conduct feasibility studies</li>
+                        <li>Identify proper scale of mapping</li>
+                        <li>Ensure instrument consistency</li>
+                    </ul>
+                </div>
+
+                <h3>Survey Design Parameters</h3>
+                <table>
+                    <tr>
+                        <th>Survey Stage</th>
+                        <th>Scale</th>
+                        <th>Station Interval</th>
+                        <th>Traverse Interval</th>
+                        <th>Area (sq.km)</th>
+                    </tr>
+                    <tr>
+                        <td>Regional</td>
+                        <td>1:50,000 to 1:2,50,000</td>
+                        <td>1 km</td>
+                        <td>Random</td>
+                        <td>2200</td>
+                    </tr>
+                    <tr>
+                        <td>Semi-Regional</td>
+                        <td>1:25,000 to 1:10,000</td>
+                        <td>100-200 m</td>
+                        <td>Grid/Random</td>
+                        <td>10-100</td>
+                    </tr>
+                    <tr>
+                        <td>Detailed</td>
+                        <td>1:2000 to 1:1000</td>
+                        <td>5-20 m</td>
+                        <td>20-100 m</td>
+                        <td>1-5</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Gravity Method Section -->
+            <div class="content-section" id="gravity">
+                <h2>Gravity Method</h2>
+                
+                <div class="method-card">
+                    <h4>Principle</h4>
+                    <p>The gravity method measures variations in Earth's gravitational field caused by density differences in subsurface rocks and minerals.</p>
+                    
+                    <div class="formula">
+                        F = G × m₁ × m₂ / r²
+                        <br>
+                        where: F = force of attraction, G = 6.67×10⁻¹¹ Nm²/kg²
+                    </div>
+                </div>
+
+                <h3>Key Concepts</h3>
+                <ul>
+                    <li><strong>Units:</strong> 1 Gal = 1 cm/s² = 0.01 m/s²</li>
+                    <li><strong>Sensitivity:</strong> Modern gravimeters measure to 0.01 mGal</li>
+                    <li><strong>Variation:</strong> ~5000 mGal from equator to pole</li>
+                </ul>
+
+                <h3>Data Corrections</h3>
+                <div class="info-box">
+                    <ul>
+                        <li><strong>Drift Correction:</strong> Accounts for instrument drift</li>
+                        <li><strong>Latitude Correction:</strong> Removes Earth's rotation effect</li>
+                        <li><strong>Free-Air Correction:</strong> -0.3086 mGal/m</li>
+                        <li><strong>Bouguer Correction:</strong> 0.112 mGal/m (for ρ = 2.67 g/cc)</li>
+                        <li><strong>Terrain Correction:</strong> Accounts for topographic effects</li>
+                    </ul>
+                </div>
+
+                <h3>Applications</h3>
+                <table>
+                    <tr>
+                        <th>Commodity</th>
+                        <th>Expected Anomaly (mGal)</th>
+                        <th>Elevation Accuracy</th>
+                    </tr>
+                    <tr>
+                        <td>Lignite</td>
+                        <td>-0.2 to -0.5</td>
+                        <td>5 cm</td>
+                    </tr>
+                    <tr>
+                        <td>Chromite</td>
+                        <td>0.05 to 0.3</td>
+                        <td>1-2 cm</td>
+                    </tr>
+                    <tr>
+                        <td>Iron ore</td>
+                        <td>0.3 to 1.0</td>
+                        <td>1-2 cm</td>
+                    </tr>
+                    <tr>
+                        <td>Base metals</td>
+                        <td>0.05 to 0.3</td>
+                        <td>1-2 cm</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Magnetic Method Section -->
+            <div class="content-section" id="magnetic">
+                <h2>Magnetic Method</h2>
+                
+                <div class="method-card">
+                    <h4>Principle</h4>
+                    <p>The magnetic method detects variations in Earth's magnetic field caused by magnetic minerals in rocks. The field varies from about 30,000 nT at the equator to 70,000 nT at the poles.</p>
+                    
+                    <div class="formula">
+                        I = K × H
+                        <br>
+                        where: I = intensity of magnetization, K = susceptibility, H = Earth's field
+                    </div>
+                </div>
+
+                <h3>Types of Magnetism</h3>
+                <div class="info-box">
+                    <ul>
+                        <li><strong>Diamagnetic:</strong> Quartz, feldspar, gypsum (K < 0)</li>
+                        <li><strong>Paramagnetic:</strong> Garnet, pyroxene, olivine (K > 0, small)</li>
+                        <li><strong>Ferromagnetic:</strong> Magnetite, pyrrhotite (K >> 0)</li>
+                    </ul>
+                </div>
+
+                <h3>Survey Design</h3>
+                <p>Similar to gravity surveys but with closer station spacing due to faster field decay (inverse cube vs inverse square).</p>
+
+                <h3>Data Corrections</h3>
+                <ul>
+                    <li><strong>Diurnal Variation:</strong> Daily magnetic field changes</li>
+                    <li><strong>IGRF Removal:</strong> International Geomagnetic Reference Field</li>
+                    <li><strong>Reduction to Pole:</strong> Simplifies interpretation</li>
+                </ul>
+            </div>
+
+            <!-- Electrical Methods Section -->
+            <div class="content-section" id="electrical">
+                <h2>Overview of Electrical Methods</h2>
+                
+                <div class="quick-links">
+                    <div class="quick-link-card" onclick="navigateTo('sp')">
+                        <h4>Self-Potential</h4>
+                        <p>Natural potentials</p>
+                    </div>
+                    <div class="quick-link-card" onclick="navigateTo('resistivity')">
+                        <h4>Resistivity</h4>
+                        <p>Applied currents</p>
+                    </div>
+                    <div class="quick-link-card" onclick="navigateTo('ip')">
+                        <h4>Induced Polarization</h4>
+                        <p>Chargeability effects</p>
+                    </div>
+                </div>
+
+                <h3>Common Applications</h3>
+                <ul>
+                    <li>Mineral exploration (sulfides, graphite)</li>
+                    <li>Groundwater investigations</li>
+                    <li>Engineering site investigations</li>
+                    <li>Environmental studies</li>
+                </ul>
+            </div>
+
+            <!-- SP Method Section -->
+            <div class="content-section" id="sp">
+                <h2>Self-Potential Method</h2>
+                
+                <div class="method-card">
+                    <h4>Principle</h4>
+                    <p>SP method measures naturally occurring electrical potentials in the Earth, typically ranging from millivolts to over 1 volt. No external current is applied.</p>
+                </div>
+
+                <h3>Types of SP Sources</h3>
+                <ul>
+                    <li><strong>Electrokinetic:</strong> Fluid flow through porous media</li>
+                    <li><strong>Thermoelectric:</strong> Temperature gradients</li>
+                    <li><strong>Electrochemical:</strong> Concentration differences</li>
+                    <li><strong>Mineral potential:</strong> Sulfide ore bodies</li>
+                </ul>
+
+                <div class="warning-box">
+                    <h4>Field Procedures</h4>
+                    <ul>
+                        <li>Use non-polarizable electrodes (porous pots)</li>
+                        <li>Base station in non-anomalous area</li>
+                        <li>Station interval typically 10 m or less</li>
+                        <li>Ensure good ground contact</li>
+                    </ul>
+                </div>
+
+                <h3>Typical SP Anomalies</h3>
+                <ul>
+                    <li><strong>Sulfides:</strong> -100 to -1000 mV (negative)</li>
+                    <li><strong>Graphite:</strong> Can be positive</li>
+                    <li><strong>Resistive rocks:</strong> Positive anomalies</li>
+                </ul>
+            </div>
+
+            <!-- Resistivity Method Section -->
+            <div class="content-section" id="resistivity">
+                <h2>Resistivity Method</h2>
+                
+                <div class="method-card">
+                    <h4>Principle</h4>
+                    <p>Resistivity method involves injecting current into the ground and measuring resulting potentials to determine subsurface resistivity distribution.</p>
+                    
+                    <div class="formula">
+                        ρa = K × (ΔV / I)
+                        <br>
+                        where: ρa = apparent resistivity, K = geometric factor
+                    </div>
+                </div>
+
+                <h3>Common Arrays</h3>
+                <table>
+                    <tr>
+                        <th>Array</th>
+                        <th>Configuration</th>
+                        <th>K Factor</th>
+                        <th>Best Use</th>
+                    </tr>
+                    <tr>
+                        <td>Wenner</td>
+                        <td>Equal spacing</td>
+                        <td>2πa</td>
+                        <td>Horizontal layers</td>
+                    </tr>
+                    <tr>
+                        <td>Schlumberger</td>
+                        <td>AB >> MN</td>
+                        <td>π(AB²-MN²)/4MN</td>
+                        <td>Deep sounding</td>
+                    </tr>
+                    <tr>
+                        <td>Dipole-Dipole</td>
+                        <td>Separated dipoles</td>
+                        <td>πn(n+1)(n+2)a</td>
+                        <td>Lateral variations</td>
+                    </tr>
+                </table>
+
+                <h3>Applications</h3>
+                <div class="info-box">
+                    <h4>Groundwater</h4>
+                    <ul>
+                        <li>Aquifer delineation</li>
+                        <li>Water quality assessment</li>
+                        <li>Fracture zone mapping</li>
+                    </ul>
+                    
+                    <h4>Mineral Exploration</h4>
+                    <ul>
+                        <li>Conductive ore bodies</li>
+                        <li>Resistive veins</li>
+                        <li>Alteration zones</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- IP Method Section -->
+            <div class="content-section" id="ip">
+                <h2>Induced Polarization Method</h2>
+                
+                <div class="method-card">
+                    <h4>Principle</h4>
+                    <p>IP method detects the delayed voltage response when current is switched off, indicating the presence of disseminated metallic minerals.</p>
+                </div>
+
+                <h3>Advantages</h3>
+                <ul>
+                    <li>Can detect disseminated sulfides</li>
+                    <li>Works where EM and SP fail</li>
+                    <li>Provides chargeability and resistivity data</li>
+                </ul>
+
+                <h3>IP Response Sources</h3>
+                <ul>
+                    <li><strong>Metallic minerals:</strong> Sulfides, graphite, magnetite</li>
+                    <li><strong>Clay minerals:</strong> Membrane polarization</li>
+                    <li><strong>Platy minerals:</strong> Serpentine, sericite, chlorite</li>
+                </ul>
+
+                <div class="warning-box">
+                    <p><strong>Note:</strong> IP surveys are expensive and time-consuming. Deploy judiciously in important anomaly zones.</p>
+                </div>
+            </div>
+
+            <!-- Mineral Exploration Section -->
+            <div class="content-section" id="mineral">
+                <h2>Mineral Exploration Applications</h2>
+                
+                <h3>Method Selection Guide</h3>
+                <table>
+                    <tr>
+                        <th>Mineral</th>
+                        <th>Gravity</th>
+                        <th>Magnetic</th>
+                        <th>SP</th>
+                        <th>Resistivity</th>
+                        <th>IP</th>
+                    </tr>
+                    <tr>
+                        <td>Iron ore</td>
+                        <td>✓✓</td>
+                        <td>✓✓✓</td>
+                        <td>-</td>
+                        <td>✓</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>Chromite</td>
+                        <td>✓✓</td>
+                        <td>✓✓</td>
+                        <td>-</td>
+                        <td>✓</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>Base metals</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>✓✓✓</td>
+                        <td>✓✓</td>
+                        <td>✓✓✓</td>
+                    </tr>
+                    <tr>
+                        <td>Graphite</td>
+                        <td>-</td>
+                        <td>✓</td>
+                        <td>✓✓</td>
+                        <td>✓✓✓</td>
+                        <td>✓✓</td>
+                    </tr>
+                    <tr>
+                        <td>Gold (veins)</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>✓✓✓</td>
+                        <td>✓✓</td>
+                    </tr>
+                </table>
+                <p><em>✓✓✓ = Highly effective, ✓✓ = Moderately effective, ✓ = Sometimes useful</em></p>
+            </div>
+
+            <!-- Groundwater Section -->
+            <div class="content-section" id="groundwater">
+                <h2>Groundwater Studies</h2>
+                
+                <h3>Resistivity Sounding</h3>
+                <p>Vertical Electrical Sounding (VES) is the primary method for groundwater exploration.</p>
+                
+                <div class="info-box">
+                    <h4>Typical Resistivity Values</h4>
+                    <ul>
+                        <li>Fresh water saturated sand: 50-500 Ωm</li>
+                        <li>Saline water saturated sand: 0.5-5 Ωm</li>
+                        <li>Clay: 1-20 Ωm</li>
+                        <li>Weathered basement: 20-200 Ωm</li>
+                        <li>Fresh basement: >1000 Ωm</li>
+                    </ul>
+                </div>
+
+                <h3>Survey Design</h3>
+                <ul>
+                    <li>Schlumberger array for deep investigations</li>
+                    <li>AB/2 up to 200-500 m for basement mapping</li>
+                    <li>Multiple VES points for aquifer delineation</li>
+                </ul>
+            </div>
+
+            <!-- Engineering Section -->
+            <div class="content-section" id="engineering">
+                <h2>Engineering Applications</h2>
+                
+                <h3>Dam Site Investigations</h3>
+                <ul>
+                    <li>Bedrock topography mapping</li>
+                    <li>Weakness zone detection</li>
+                    <li>Seepage path identification</li>
+                </ul>
+
+                <h3>Foundation Studies</h3>
+                <ul>
+                    <li>Depth to bedrock</li>
+                    <li>Rock quality assessment</li>
+                    <li>Cavity detection</li>
+                </ul>
+
+                <div class="method-card">
+                    <h4>Recommended Methods</h4>
+                    <ul>
+                        <li><strong>Seismic refraction:</strong> Layer thickness and velocities</li>
+                        <li><strong>Resistivity:</strong> Water content, clay zones</li>
+                        <li><strong>Ground Penetrating Radar:</strong> Shallow investigations</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Data Processing Section -->
+            <div class="content-section" id="processing">
+                <h2>Data Processing</h2>
+                
+                <h3>Gravity & Magnetic Data</h3>
+                <div class="info-box">
+                    <h4>Processing Steps</h4>
+                    <ol>
+                        <li>Data validation and quality control</li>
+                        <li>Apply necessary corrections</li>
+                        <li>Grid generation</li>
+                        <li>Regional-residual separation</li>
+                        <li>Filtering and enhancement</li>
+                        <li>Derivative calculations</li>
+                    </ol>
+                </div>
+
+                <h3>Common Filters</h3>
+                <ul>
+                    <li><strong>High-pass:</strong> Enhances shallow features</li>
+                    <li><strong>Low-pass:</strong> Shows regional trends</li>
+                    <li><strong>Band-pass:</strong> Isolates specific depths</li>
+                    <li><strong>Upward continuation:</strong> Removes shallow effects</li>
+                    <li><strong>Reduction to pole:</strong> Simplifies magnetic anomalies</li>
+                </ul>
+
+                <h3>Software Tools</h3>
+                <ul>
+                    <li>Geosoft Oasis Montaj</li>
+                    <li>Surfer</li>
+                    <li>MATLAB</li>
+                    <li>Python libraries (ObsPy, SimPEG)</li>
+                </ul>
+            </div>
+
+            <!-- Interpretation Section -->
+            <div class="content-section" id="interpretation">
+                <h2>Data Interpretation</h2>
+                
+                <h3>Qualitative Interpretation</h3>
+                <ul>
+                    <li>Anomaly identification and mapping</li>
+                    <li>Trend analysis</li>
+                    <li>Pattern recognition</li>
+                    <li>Structural interpretation</li>
+                </ul>
+
+                <h3>Quantitative Interpretation</h3>
+                <div class="method-card">
+                    <h4>Depth Estimation Methods</h4>
+                    <ul>
+                        <li><strong>Half-width rule:</strong> Simple depth estimates</li>
+                        <li><strong>Peter's method:</strong> For magnetic data</li>
+                        <li><strong>Euler deconvolution:</strong> Automated depth solutions</li>
+                        <li><strong>Spectral analysis:</strong> Statistical depth estimation</li>
+                        <li><strong>Forward modeling:</strong> Trial and error fitting</li>
+                        <li><strong>Inversion:</strong> Automated model generation</li>
+                    </ul>
+                </div>
+
+                <div class="warning-box">
+                    <h4>Important Considerations</h4>
+                    <ul>
+                        <li>Non-uniqueness of potential field data</li>
+                        <li>Need for geological constraints</li>
+                        <li>Integration of multiple methods</li>
+                        <li>Validation with drilling/known geology</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Case Studies Section -->
+            <div class="content-section" id="case-studies">
+                <h2>Case Studies</h2>
+                
+                <div class="method-card">
+                    <h4>Example 1: Sulfide Ore Exploration</h4>
+                    <p><strong>Location:</strong> Hutti-Maski Schist Belt, Karnataka</p>
+                    <p><strong>Methods:</strong> IP, SP, Magnetic</p>
+                    <p><strong>Results:</strong> Successful delineation of disseminated sulfides using IP anomalies correlated with magnetic highs.</p>
+                </div>
+
+                <div class="method-card">
+                    <h4>Example 2: Groundwater in Hard Rock</h4>
+                    <p><strong>Methods:</strong> Resistivity sounding and profiling</p>
+                    <p><strong>Target:</strong> Fracture zones in granite</p>
+                    <p><strong>Results:</strong> Low resistivity linear zones identified as water-bearing fractures.</p>
+                </div>
+
+                <div class="method-card">
+                    <h4>Example 3: Chromite Exploration</h4>
+                    <p><strong>Methods:</strong> Gravity and magnetic</p>
+                    <p><strong>Anomaly:</strong> Positive gravity (0.2 mGal) with moderate magnetic response</p>
+                    <p><strong>Results:</strong> Chromite pods successfully located at 15-20m depth.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functionality
+        function navigateTo(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-section') === sectionId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Add click handlers to nav items
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const section = this.getAttribute('data-section');
+                navigateTo(section);
+            });
+        });
+
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const sections = document.querySelectorAll('.content-section');
+            
+            if (searchTerm === '') {
+                navigateTo('overview');
+                return;
+            }
+            
+            let found = false;
+            sections.forEach(section => {
+                if (section.textContent.toLowerCase().includes(searchTerm)) {
+                    if (!found) {
+                        section.classList.add('active');
+                        found = true;
+                    } else {
+                        section.classList.remove('active');
+                    }
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+        });
+
+        // Add smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
